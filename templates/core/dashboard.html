@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart Internship Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --secondary: #ec4899;
+            --bg-color: #f1f5f9;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --sidebar-bg: #0f172a;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar { background-color: var(--sidebar-bg); min-height: 100vh; color: white; padding: 1.5rem 1rem; display: flex; flex-direction: column; position: fixed; width: 250px; z-index: 1000; }
+        .sidebar-brand { font-size: 1.5rem; font-weight: 800; color: white; text-decoration: none; display: flex; align-items: center; margin-bottom: 2rem; padding: 0 1rem; }
+        
+        .nav-pills .nav-item-link { color: #94a3b8; text-decoration: none; padding: 12px 1rem; border-radius: 12px; display: flex; align-items: center; transition: all 0.3s ease; font-weight: 500; margin-bottom: 5px; cursor: pointer; border: none; background: transparent; width: 100%; text-align: left; }
+        .nav-pills .nav-item-link i { width: 25px; font-size: 1.1rem; }
+        .nav-pills .nav-item-link:hover, .nav-pills .nav-item-link.active { background: rgba(255,255,255,0.05); color: white; transform: translateX(5px); }
+        .nav-pills .nav-item-link.active { background: linear-gradient(135deg, var(--primary) 0%, #6366f1 100%); box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3); }
+        
+        .sidebar-footer { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem; }
+
+        /* Main Content */
+        .main-wrapper { margin-left: 250px; padding: 0; min-height: 100vh; }
+
+        /* Topbar */
+        .topbar { background: var(--surface); padding: 1rem 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 99; }
+        .page-title { margin: 0; font-weight: 700; font-size: 1.25rem; }
+        .topbar-actions { display: flex; align-items: center; gap: 1rem; }
+
+        .toggle-btn {
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            background: #f8fafc;
+            transition: all 0.25s ease;
+        }
+        .toggle-btn:hover { background: #e2e8f0; }
+
+        body.dark-mode {
+            --bg-color: #0b1220;
+            --surface: #111827;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --sidebar-bg: #020617;
+        }
+        body.dark-mode .topbar,
+        body.dark-mode .custom-card,
+        body.dark-mode .stat-card { background: #111827; border-color: rgba(148,163,184,0.15); }
+        body.dark-mode .table th,
+        body.dark-mode .table td { border-color: rgba(148,163,184,0.12); color: #e2e8f0; }
+        body.dark-mode .match-item { background: #0f172a; border-color: rgba(148,163,184,0.2); }
+        body.dark-mode .empty-state,
+        body.dark-mode .text-muted { color: #94a3b8 !important; }
+        body.dark-mode .toggle-btn {
+            background: rgba(148,163,184,0.08);
+            color: #e2e8f0;
+            border-color: rgba(148,163,184,0.25);
+        }
+        .user-profile { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+
+        .content-area { padding: 2rem; }
+        .stat-card { background: var(--surface); border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 1.5rem; border: 1px solid rgba(0,0,0,0.02); transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-icon { width: 60px; height: 60px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .icon-blue { background: #e0e7ff; color: #4f46e5; } .icon-pink { background: #fce7f3; color: #db2777; } .icon-green { background: #dcfce7; color: #16a34a; }
+        .stat-details h3 { margin: 0; font-size: 1.8rem; font-weight: 700; color: var(--text-main); }
+        .stat-details p { margin: 0; color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
+
+        .custom-card { background: var(--surface); border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.02); padding: 1.5rem; margin-bottom: 2rem; }
+        .card-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .card-title { font-weight: 700; font-size: 1.2rem; margin: 0; color: var(--text-main); }
+
+        .match-item { padding: 1rem; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s; }
+        .match-item:hover { border-color: #cbd5e1; background: #f1f5f9; }
+        .match-info h5 { margin: 0 0 5px 0; font-weight: 600; font-size: 1.05rem; }
+        .match-info p { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
+        .score-badge { background: linear-gradient(135deg, #10b981, #34d399); color: white; font-weight: 700; padding: 6px 12px; border-radius: 20px; font-size: 0.9rem; }
+
+        .table { margin-bottom: 0; }
+        .table th { border-bottom: 2px solid #f1f5f9; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px; padding: 1rem; }
+        .table td { vertical-align: middle; padding: 1rem; border-bottom: 1px solid #f1f5f9; color: var(--text-main); font-weight: 500; }
+        .table tr:last-child td { border-bottom: none; }
+
+        .badge-soft { padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; }
+        .badge-pending { background: #fffbeb; color: #d97706; }
+        .badge-accepted { background: #dcfce7; color: #16a34a; }
+        .badge-refused { background: #fee2e2; color: #dc2626; }
+        .badge-progress { background: #e0e7ff; color: #4f46e5; }
+        .badge-completed { background: #f3e8ff; color: #9333ea; }
+
+        .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+        .empty-state i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+        .empty-state p { font-weight: 500; margin: 0; }
+
+        @media (max-width: 768px) { .sidebar { display: none; } .main-wrapper { margin-left: 0; } }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <a href="{% url 'home' %}" class="sidebar-brand">
+            <i class="fas fa-graduation-cap text-primary me-2"></i> InternHub
+        </a>
+        <div class="nav-menu nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+            <button class="nav-item-link active" id="v-pills-overview-tab" data-bs-toggle="pill" data-bs-target="#v-pills-overview" type="button" role="tab"><i class="fas fa-desktop"></i> <span data-i18n="overview">Overview</span></button>
+            
+            {% if role == 'STUDENT' %}
+                <button class="nav-item-link" id="v-pills-internships-tab" data-bs-toggle="pill" data-bs-target="#v-pills-internships" type="button" role="tab"><i class="fas fa-briefcase"></i> My Internships</button>
+                <button class="nav-item-link" id="v-pills-documents-tab" data-bs-toggle="pill" data-bs-target="#v-pills-documents" type="button" role="tab"><i class="fas fa-file-alt"></i> Documents</button>
+                <a href="{% url 'search_offers' %}" class="nav-item-link" style="text-decoration:none;"><i class="fas fa-search"></i> Search Offers</a>
+            {% elif role == 'COMPANY' %}
+                <button class="nav-item-link" id="v-pills-applicants-tab" data-bs-toggle="pill" data-bs-target="#v-pills-applicants" type="button" role="tab"><i class="fas fa-users"></i> Applicants Hub</button>
+                <button class="nav-item-link" id="v-pills-offers-tab" data-bs-toggle="pill" data-bs-target="#v-pills-offers" type="button" role="tab"><i class="fas fa-clipboard-check"></i> Manage Offers</button>
+                <button class="nav-item-link" id="v-pills-analytics-tab" data-bs-toggle="pill" data-bs-target="#v-pills-analytics" type="button" role="tab"><i class="fas fa-chart-pie"></i> Analytics</button>
+                <a href="{% url 'search_offers' %}" class="nav-item-link" style="text-decoration:none;"><i class="fas fa-search"></i> Search Offers</a>
+            {% elif role == 'ENCADRANT' %}
+                <button class="nav-item-link" id="v-pills-grading-tab" data-bs-toggle="pill" data-bs-target="#v-pills-grading" type="button" role="tab"><i class="fas fa-star-half-alt"></i> Grading Portal</button>
+                <button class="nav-item-link" id="v-pills-students-tab" data-bs-toggle="pill" data-bs-target="#v-pills-students" type="button" role="tab"><i class="fas fa-users-cog"></i> Students Hub</button>
+                <button class="nav-item-link" id="v-pills-analytics-tab" data-bs-toggle="pill" data-bs-target="#v-pills-analytics" type="button" role="tab"><i class="fas fa-chart-line"></i> Analytics</button>
+            {% endif %}
+            <button class="nav-item-link" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab"><i class="fas fa-cog"></i> <span data-i18n="settings">Settings</span></button>
+        </div>
+
+        <div class="sidebar-footer">
+            <form method="post" action="{% url 'logout' %}" class="w-100">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-light w-100" style="border-radius: 12px;"><i class="fas fa-sign-out-alt me-2"></i> <span data-i18n="logout">Log Out</span></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <header class="topbar">
+            <h1 class="page-title">
+                {% if role == 'STUDENT' %}Student Portal
+                {% elif role == 'COMPANY' %}Enterprise Portal
+                {% elif role == 'ENCADRANT' %}Academic Portal
+                {% else %}Admin Portal{% endif %}
+            </h1>
+            <div class="topbar-actions">
+                <button id="langToggleDashboard" class="btn toggle-btn" type="button">FR</button>
+                <button id="themeToggleDashboard" class="btn toggle-btn" type="button"><i class="fas fa-moon me-1"></i><span data-i18n="dark_mode">Dark</span></button>
+                <div class="dropdown">
+                    <button class="btn btn-light position-relative rounded-circle" type="button" id="bellDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="width:40px;height:40px;">
+                        <i class="fas fa-bell text-muted"></i>
+                        {% if unread_count > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">{{ unread_count }}</span>
+                        {% endif %}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="bellDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
+                        <li class="dropdown-header d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark">Notifications</span>
+                            {% if unread_count > 0 %}
+                                <form method="POST" action="{% url 'mark_notifications_read' %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-link btn-sm text-decoration-none p-0">Mark all read</button>
+                                </form>
+                            {% endif %}
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        {% for notif in notifications %}
+                            <li>
+                                <div class="dropdown-item py-2 px-3 {% if not notif.is_read %}bg-light{% endif %}" style="white-space: normal;">
+                                    <small class="d-block text-muted mb-1">{{ notif.created_at|date:"M d, H:i" }}</small>
+                                    <p class="mb-0 text-wrap {% if not notif.is_read %}fw-bold{% endif %}" style="font-size: 0.9rem; line-height: 1.3;">{{ notif.message }}</p>
+                                </div>
+                            </li>
+                        {% empty %}
+                            <li><span class="dropdown-item text-center text-muted py-3">No new notifications.</span></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                
+                <div class="user-profile">
+                    <div class="avatar">{{ request.user.username|make_list|first|upper }}</div>
+                    <span class="d-none d-md-inline">{{ request.user.username }}</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-area">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show rounded-4 border-0 shadow-sm" role="alert">
+                    <i class="fas fa-info-circle me-2"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="tab-content" id="v-pills-tabContent">
+            
+            {% if role == 'STUDENT' %}
+                <!-- STUDENT: Overview Tab -->
+                <div class="tab-pane fade show active" id="v-pills-overview" role="tabpanel">
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-icon icon-blue"><i class="fas fa-search"></i></div>
+                                <div class="stat-details"><h3>{{ ranked_offers|length|default:"0" }}</h3><p>AI Matched Offers</p></div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-icon icon-pink"><i class="fas fa-file-signature"></i></div>
+                                <div class="stat-details"><h3>{{ candidatures|length|default:"0" }}</h3><p>Applications Sent</p></div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-icon icon-green"><i class="fas fa-check-circle"></i></div>
+                                <div class="stat-details"><h3>Active</h3><p>Account Status</p></div>
+                            </div>
+                        </div>
+                        {% for cand in candidatures %}{% if cand.state == 'COMPLETED' and cand.note %}
+                        <div class="col-md-3">
+                            <div class="stat-card" style="border-left: 4px solid #4f46e5;">
+                                <div class="stat-icon" style="background:#e0e7ff;color:#4f46e5;"><i class="fas fa-graduation-cap"></i></div>
+                                <div class="stat-details">
+                                    <h3>{{ cand.note }}<span style="font-size:1rem;font-weight:400;">/20</span></h3>
+                                    <p>Final Grade — {{ cand.offre.entreprise.raison_sociale }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}{% endfor %}
+                    </div>
+                    <!-- AI Matches Component -->
+                    <div class="custom-card">
+                        <div class="card-header-flex">
+                            <h2 class="card-title"><i class="fas fa-bolt text-warning me-2"></i> Artificial Intelligence Matches</h2>
+                            <button class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#competencesModal">Update Profile</button>
+                        </div>
+                        <div>
+                            {% if ranked_offers %}
+                                {% for offer, score in ranked_offers %}
+                                <div class="match-item">
+                                    <div class="match-info">
+                                        <h5>{{ offer.title }}</h5>
+                                        <p><i class="fas fa-building me-1"></i> {{ offer.entreprise.raison_sociale }} • {{ offer.date_publication|date:"M d, Y" }}</p>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="score-badge">{{ score }}%</span>
+                                        <form method="POST" action="{% url 'apply_offer' offer.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-light border"><i class="fas fa-paper-plane text-primary"></i> Apply</button>
+                                        </form>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="empty-state">
+                                    <i class="fas fa-robot text-primary"></i>
+                                    <p>No matches generated yet.<br>Ensure your competencies profile is thoroughly updated!</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STUDENT: Internships Tab -->
+                <div class="tab-pane fade" id="v-pills-internships" role="tabpanel">
+                    <div class="custom-card">
+                        <div class="card-header-flex">
+                            <h2 class="card-title"><i class="fas fa-history text-secondary me-2"></i> My Tracker Log</h2>
+                        </div>
+                        <div class="applications-list">
+                            {% for cand in candidatures %}
+                                <div class="p-3 border rounded-3 mb-3" style="background:#f8fafc;">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="mb-0 fw-bold">{{ cand.offre.title }}</h6>
+                                        <span class="badge-soft 
+                                            {% if cand.state == 'PENDING' %}badge-pending
+                                            {% elif cand.state == 'ACCEPTED' %}badge-accepted
+                                            {% elif cand.state == 'REFUSED' %}badge-refused
+                                            {% elif cand.state == 'IN_PROGRESS' %}badge-progress
+                                            {% else %}badge-completed{% endif %}
+                                        ">{{ cand.state }}</span>
+                                    </div>
+                                    <p class="mb-2 text-muted small"><i class="fas fa-building me-1"></i> {{ cand.offre.entreprise.raison_sociale }}</p>
+                                    
+                                    <!-- Supervisor Status -->
+                                    <div class="mb-2 small">
+                                        {% if cand.encadrant %}
+                                            <span class="text-success"><i class="fas fa-user-tie me-1"></i> Supervisor: <strong>{{ cand.encadrant.username }}</strong></span>
+                                        {% else %}
+                                            <span class="text-muted fst-italic"><i class="fas fa-user-slash me-1"></i> No supervisor assigned</span>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if cand.state == 'PENDING' %}
+                                        <form method="POST" action="{% url 'delete_candidature' cand.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger w-100 mb-2" onclick="return confirm('Withdraw application?');"><i class="fas fa-trash-alt me-1"></i> Withdraw</button>
+                                        </form>
+                                    {% elif cand.state == 'COMPLETED' %}
+                                        <div class="mt-1 pt-2 border-top">
+                                            <div class="d-flex justify-content-between text-success fw-bold small">
+                                                <span>Final Score:</span><span>{{ cand.note }}/20</span>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Assign Encadrant Form -->
+                                    {% if not cand.encadrant %}
+                                        <div class="mt-2 pt-2 border-top">
+                                            <form method="POST" action="{% url 'assign_encadrant' cand.id %}" class="d-flex gap-2">
+                                                {% csrf_token %}
+                                                <input type="text" name="encadrant_username" class="form-control form-control-sm" 
+                                                       placeholder="Enter professor username..."
+                                                       list="encadrant-list-{{ cand.id }}" required>
+                                                <datalist id="encadrant-list-{{ cand.id }}">
+                                                    {% for enc in all_encadrants %}
+                                                        <option value="{{ enc.username }}">{{ enc.username }} ({{ enc.departement }})</option>
+                                                    {% endfor %}
+                                                </datalist>
+                                                <button type="submit" class="btn btn-sm btn-outline-primary px-3" style="white-space:nowrap;"><i class="fas fa-user-plus me-1"></i> Assign</button>
+                                            </form>
+                                        </div>
+                                    {% else %}
+                                        <div class="mt-2 pt-2 border-top">
+                                            <form method="POST" action="{% url 'assign_encadrant' cand.id %}" class="d-flex gap-2">
+                                                {% csrf_token %}
+                                                <input type="text" name="encadrant_username" class="form-control form-control-sm"
+                                                       placeholder="Change supervisor..."
+                                                       list="encadrant-list-{{ cand.id }}">
+                                                <datalist id="encadrant-list-{{ cand.id }}">
+                                                    {% for enc in all_encadrants %}
+                                                        <option value="{{ enc.username }}">{{ enc.username }}</option>
+                                                    {% endfor %}
+                                                </datalist>
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary px-3" style="white-space:nowrap;"><i class="fas fa-sync me-1"></i> Change</button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% empty %}
+                                <div class="empty-state"><i class="fas fa-folder-open text-muted"></i><p>No active applications detected.</p></div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STUDENT: Documents Tab -->
+                <div class="tab-pane fade" id="v-pills-documents" role="tabpanel">
+                    
+                    <div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold text-dark" style="font-size: 1.5rem;"><i class="fas fa-archive me-2 text-muted"></i> Document Registry</h3>
+                            <p class="text-muted small m-0">Official repository for your legally-binding contracts and verified certificates.</p>
+                        </div>
+                        <button class="btn btn-sm btn-light border"><i class="fas fa-filter text-muted me-1"></i> Filter</button>
+                    </div>
+
+                    <!-- CV Upload Section -->
+                    <div class="mb-5">
+                        <h6 class="text-uppercase text-muted fw-bold mb-3" style="font-size: 0.8rem; letter-spacing: 1px;">Curriculum Vitae (Visible to Recruiters)</h6>
+                        <div class="border rounded p-4 bg-white d-flex align-items-center justify-content-between" style="border-color: #e2e8f0 !important;">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="p-3 bg-light rounded text-dark border">
+                                    <i class="fas fa-id-card fa-lg"></i>
+                                </div>
+                                <div>
+                                    {% if request.user.etudiant.cv_document %}
+                                        <h6 class="mb-1 fw-bold text-dark">CV Uploaded</h6>
+                                        <div class="text-muted" style="font-size: 0.85rem;">
+                                            <span class="me-3"><i class="fas fa-check-circle text-success me-1"></i> Active &amp; Visible to HR &amp; Encadrants</span>
+                                            <a href="{{ request.user.etudiant.cv_document.url }}" target="_blank" class="text-primary me-3"><i class="fas fa-eye me-1"></i> Preview</a>
+                                            <form method="POST" action="{% url 'delete_cv' %}" class="d-inline" onsubmit="return confirm('Remove your CV from the platform?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-link btn-sm text-danger p-0" style="font-size: 0.85rem;"><i class="fas fa-trash-alt me-1"></i> Remove</button>
+                                            </form>
+                                        </div>
+                                    {% else %}
+                                        <h6 class="mb-1 fw-bold text-dark">No CV on File</h6>
+                                        <p class="text-muted small m-0">Upload your CV to make it visible to all recruiters and academic supervisors.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <form method="POST" action="{% url 'upload_cv' %}" enctype="multipart/form-data" class="d-flex align-items-center gap-2">
+                                {% csrf_token %}
+                                <input type="file" name="cv_document" accept=".pdf,.doc,.docx" class="form-control form-control-sm" style="max-width: 220px;" required>
+                                <button type="submit" class="btn btn-dark btn-sm px-4"><i class="fas fa-upload me-1"></i> {% if request.user.etudiant.cv_document %}Replace{% else %}Upload{% endif %}</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Section 1: Report Submission -->
+                    <div class="mb-5">
+                        <h6 class="text-uppercase text-muted fw-bold mb-3" style="font-size: 0.8rem; letter-spacing: 1px;">Rapport de Fin de Stage</h6>
+                        <div class="row g-3">
+                            {% for cand in candidatures %}
+                                {% if cand.state == 'ACCEPTED' or cand.state == 'IN_PROGRESS' %}
+                                    <div class="col-12">
+                                        <div class="border rounded p-3 bg-white" style="border-color: #e2e8f0 !important; border-left: 4px solid #4f46e5 !important;">
+                                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="p-3 bg-light rounded text-dark border">
+                                                        <i class="fas fa-book-open fa-lg"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-1 fw-bold text-dark">{{ cand.offre.title }} @ {{ cand.offre.entreprise.raison_sociale }}</h6>
+                                                        {% if cand.rapport_final %}
+                                                            <div style="font-size:0.85rem;">
+                                                                <span class="text-success me-3"><i class="fas fa-check-circle me-1"></i> Report submitted</span>
+                                                                <a href="{{ cand.rapport_final.url }}" target="_blank" class="text-primary me-2"><i class="fas fa-eye me-1"></i> Preview</a>
+                                                                <a href="{{ cand.rapport_final.url }}" download class="text-secondary me-2"><i class="fas fa-download me-1"></i> Download</a>
+                                                                <form method="POST" action="{% url 'delete_rapport' cand.id %}" class="d-inline" onsubmit="return confirm('Delete your submitted report?');">
+                                                                    {% csrf_token %}
+                                                                    <button type="submit" class="btn btn-link btn-sm text-danger p-0" style="font-size:0.85rem;"><i class="fas fa-trash-alt me-1"></i> Delete</button>
+                                                                </form>
+                                                            </div>
+                                                        {% else %}
+                                                            <p class="mb-0 text-muted small"><i class="fas fa-exclamation-triangle text-warning me-1"></i> No report submitted yet. Your supervisor is waiting.</p>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <form method="POST" action="{% url 'upload_rapport' cand.id %}" enctype="multipart/form-data" class="d-flex align-items-center gap-2">
+                                                    {% csrf_token %}
+                                                    <input type="file" name="rapport_final" accept=".pdf,.doc,.docx" class="form-control form-control-sm" style="max-width:210px;" required>
+                                                    <button type="submit" class="btn btn-primary btn-sm px-4" style="white-space:nowrap;">
+                                                        <i class="fas fa-upload me-1"></i> {% if cand.rapport_final %}Replace{% else %}Submit Report{% endif %}
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% elif cand.state == 'COMPLETED' %}
+                                    <div class="col-12">
+                                        <div class="d-flex align-items-center justify-content-between border rounded p-3 bg-white" style="border-color: #e2e8f0 !important; border-left: 4px solid #1e293b !important;">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="p-3 bg-light rounded text-dark border"><i class="fas fa-lock fa-lg"></i></div>
+                                                <div>
+                                                    <h6 class="mb-1 fw-bold">{{ cand.offre.title }} — Final Report</h6>
+                                                    <span class="small text-success"><i class="fas fa-award me-1"></i> Graded: {{ cand.note }}/20</span>
+                                                    <span class="small text-muted ms-2">(Editing locked after grading)</span>
+                                                    {% if cand.feedback %}
+                                                        <p class="mb-0 small text-muted fst-italic mt-1">"{{ cand.feedback }}"</p>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            {% if cand.rapport_final %}
+                                                <div class="d-flex gap-2">
+                                                    <a href="{{ cand.rapport_final.url }}" target="_blank" class="btn btn-outline-primary btn-sm px-3"><i class="fas fa-eye me-1"></i> Preview</a>
+                                                    <a href="{{ cand.rapport_final.url }}" download class="btn btn-outline-dark btn-sm px-3"><i class="fas fa-download me-1"></i> Download</a>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% elif cand.state == 'PENDING' %}
+                                    <div class="col-12">
+                                        <div class="border rounded p-3 bg-light" style="border-style: dashed !important;">
+                                            <h6 class="mb-1 fw-bold text-muted">{{ cand.offre.title }} @ {{ cand.offre.entreprise.raison_sociale }}</h6>
+                                            <p class="small text-muted m-0"><i class="fas fa-clock me-1"></i> Waiting for HR approval. You can upload the report once accepted.</p>
+                                        </div>
+                                    </div>
+                                {% elif cand.state == 'REFUSED' %}
+                                    <!-- Skip refused in this section -->
+                                {% endif %}
+                            {% empty %}
+                                <div class="col-12 text-center py-4 border rounded bg-light" style="border-style: dashed !important;">
+                                    <p class="text-muted small m-0">No candidatures found. Apply to an offer to start your internship process.</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Conventions -->
+                    <div class="mb-5">
+                        <h6 class="text-uppercase text-muted fw-bold mb-3" style="font-size: 0.8rem; letter-spacing: 1px;">Internship Conventions</h6>
+                        <div class="row g-3">
+                            {% for cand in candidatures %}
+                                {% if cand.state in 'ACCEPTED,IN_PROGRESS,COMPLETED' %}
+                                    <div class="col-12">
+                                        <div class="d-flex align-items-center justify-content-between border rounded p-3 bg-white hover-shadow-sm transition-all" style="border-color: #e2e8f0 !important;">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="p-3 bg-light rounded text-dark border">
+                                                    <i class="fas fa-file-pdf fa-lg"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-1 fw-bold text-dark" style="font-size: 1rem;">{{ cand.offre.entreprise.raison_sociale }} - {{ cand.offre.title|truncatechars:30 }}</h6>
+                                                    <div class="text-muted" style="font-size: 0.85rem;">
+                                                        <span class="me-3"><i class="fas fa-fingerprint me-1"></i> ID: CND-{{ cand.id|stringformat:"04d" }}</span>
+                                                        <span class="me-3"><i class="fas fa-calendar-alt me-1"></i> Issued upon HR validation</span>
+                                                        {% if cand.convention_status == 'VALIDATED' %}
+                                                            <span><i class="fas fa-check-circle text-success me-1"></i> Validée par encadrant</span>
+                                                        {% elif cand.convention_status == 'REJECTED' %}
+                                                            <span><i class="fas fa-times-circle text-danger me-1"></i> Refusée par encadrant</span>
+                                                        {% else %}
+                                                            <span><i class="fas fa-clock text-warning me-1"></i> En attente validation encadrant</span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <a href="{% url 'download_convention' cand.id %}" class="btn btn-outline-dark btn-sm px-4 fw-medium"><i class="fas fa-download me-2"></i> Download Base PDF</a>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% empty %}
+                                <div class="col-12 text-center py-4 border rounded bg-light" style="border-style: dashed !important;">
+                                    <p class="text-muted small m-0">No signed conventions available currently.</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Completion Certificates -->
+                    <div>
+                        <h6 class="text-uppercase text-muted fw-bold mb-3" style="font-size: 0.8rem; letter-spacing: 1px;">Academic Verification Certificates</h6>
+                        <div class="row g-3">
+                            {% for cand in candidatures %}
+                                {% if cand.state == 'COMPLETED' %}
+                                    <div class="col-12">
+                                        <div class="d-flex align-items-center justify-content-between border rounded p-3 bg-white" style="border-color: #e2e8f0 !important; border-left: 4px solid #1e293b !important;">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="p-3 bg-light rounded text-dark border">
+                                                    <i class="fas fa-certificate fa-lg"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-1 fw-bold text-dark" style="font-size: 1rem;">Certificate of Completion: {{ cand.offre.entreprise.raison_sociale }}</h6>
+                                                    <div class="text-muted" style="font-size: 0.85rem;">
+                                                        <span class="me-3"><i class="fas fa-building me-1"></i> Host: {{ cand.offre.entreprise.raison_sociale }}</span>
+                                                        <span class="me-3"><i class="fas fa-university me-1"></i> Authorized by Academic Encadrant</span>
+                                                        <span class="me-3 fw-bold text-dark">Final Grade: {{ cand.note }}/20</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-light border btn-sm px-4 disabled"><i class="fas fa-lock me-1"></i> Locked Ledger</button>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if not candidatures %}
+                                <div class="col-12 text-center py-4 border rounded bg-light" style="border-style: dashed !important;">
+                                    <p class="text-muted small m-0">No grade credentials unlocked yet.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+            {% elif role == 'COMPANY' %}
+                <!-- COMPANY: Overview / Inbox Tab -->
+                <div class="tab-pane fade show active" id="v-pills-overview" role="tabpanel">
+                    <!-- Top Level KPIs -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <div class="stat-icon icon-blue"><i class="fas fa-briefcase"></i></div>
+                                <div class="stat-details"><h3>{{ my_offers|length|default:"0" }}</h3><p>Active Offers Published</p></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <div class="stat-icon icon-pink"><i class="fas fa-folder-open"></i></div>
+                                <div class="stat-details"><h3>{{ candidatures|length|default:"0" }}</h3><p>Total Incoming Applications</p></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <div class="stat-icon icon-green"><i class="fas fa-exclamation-triangle"></i></div>
+                                <div class="stat-details"><h3>{{ company_pending_count|default:"0" }}</h3><p>Pending Reviews</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Application Review Snapshot -->
+                    <div class="custom-card">
+                        <div class="card-header-flex">
+                            <h2 class="card-title"><i class="fas fa-inbox text-primary me-2"></i> Application Inbox Snapshot</h2>
+                            <button class="nav-link btn btn-outline-primary btn-sm rounded-pill px-3" data-bs-toggle="pill" data-bs-target="#v-pills-applicants">Process Queue <i class="fas fa-arrow-right ms-1"></i></button>
+                        </div>
+                        <p class="text-muted">A fast look into recent applicants currently pending review. Process them via the Applicants Hub.</p>
+                        
+                        <div class="list-group border-0 shadow-sm rounded-4 mt-3">
+                            {% for cand in candidatures %}
+                                {% if cand.state == 'PENDING' %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center py-4 border-start-0 border-end-0 border-top-0 border-bottom border-light" style="background:#f8fafc;">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="avatar" style="width:45px;height:45px;font-size:1.1rem;">{{ cand.etudiant.username|make_list|first|upper }}</div>
+                                        <div>
+                                            <h6 class="mb-1 fw-bold">{{ cand.etudiant.username }}</h6>
+                                            <p class="mb-0 text-muted small"><i class="fas fa-bullseye text-secondary me-1"></i> Match detected for: <span class="fw-bold">{{ cand.offre.title }}</span></p>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="fas fa-clock me-1"></i> Pending Review</span>
+                                </div>
+                                {% endif %}
+                            {% empty %}
+                                <div class="empty-state">
+                                    <i class="fas fa-envelope-open-text text-primary"></i>
+                                    <p>Inbox is pristine. All applications have been processed.</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COMPANY: Applicants Hub Tab -->
+                <div class="tab-pane fade" id="v-pills-applicants" role="tabpanel">
+                    <div class="custom-card">
+                        <div class="card-header-flex">
+                            <h2 class="card-title"><i class="fas fa-users text-primary me-2"></i> Full Applicant Repository</h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead><tr><th>Candidate</th><th>Target Offer</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                                <tbody>
+                                    {% for cand in candidatures %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="avatar" style="width:35px;height:35px;font-size:0.8rem;">{{ cand.etudiant.username|make_list|first|upper }}</div>
+                                                <div>
+                                                    <div class="fw-bold">{{ cand.etudiant.username }}</div>
+                                                    <div class="small text-muted text-truncate" style="max-width:180px;">{{ cand.etudiant.competences }}</div>
+                                                    {% if cand.etudiant.cv_document %}
+                                                        <a href="{{ cand.etudiant.cv_document.url }}" target="_blank" class="small text-primary"><i class="fas fa-file-alt me-1"></i>View CV</a>
+                                                    {% else %}
+                                                        <span class="small text-muted fst-italic">No CV uploaded</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ cand.offre.title }}</td>
+                                        <td>
+                                            <span class="badge-soft {% if cand.state == 'PENDING' %}badge-pending{% elif cand.state == 'ACCEPTED' %}badge-accepted{% elif cand.state == 'REFUSED' %}badge-refused{% elif cand.state == 'IN_PROGRESS' %}badge-progress{% else %}badge-completed{% endif %}">{{ cand.state }}</span>
+                                        </td>
+                                        <td class="text-end">
+                                            {% if cand.state == 'PENDING' %}
+                                                <form method="POST" action="{% url 'examine_application' cand.id 'accept' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-success btn-sm rounded-3"><i class="fas fa-check"></i></button></form>
+                                                <form method="POST" action="{% url 'examine_application' cand.id 'refuse' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-danger btn-sm rounded-3"><i class="fas fa-times"></i></button></form>
+                                            {% elif cand.state == 'ACCEPTED' or cand.state == 'IN_PROGRESS' or cand.state == 'COMPLETED' %}
+                                                <a href="{% url 'download_convention' cand.id %}" class="btn btn-outline-dark btn-sm rounded-3"><i class="fas fa-file-pdf"></i></a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    
+                                    <!-- Inline company feedback row for active internships -->
+                                    {% if cand.state == 'ACCEPTED' or cand.state == 'IN_PROGRESS' or cand.state == 'COMPLETED' %}
+                                    <tr style="background:#f8fafc;">
+                                        <td colspan="4" class="py-2 px-4">
+                                            <div class="d-flex align-items-start gap-3">
+                                                <div class="flex-grow-1">
+                                                    <p class="mb-1 small fw-bold text-muted text-uppercase" style="letter-spacing:0.5px; font-size:0.75rem;"><i class="fas fa-comment-alt me-1"></i> Company Evaluation for Encadrant</p>
+                                                    {% if cand.company_feedback %}
+                                                        <p class="mb-2 text-dark fst-italic small border-start border-2 border-primary ps-2">"{{ cand.company_feedback }}"</p>
+                                                    {% else %}
+                                                        <p class="mb-2 text-muted small">No evaluation submitted yet.</p>
+                                                    {% endif %}
+                                                    <form method="POST" action="{% url 'company_feedback' cand.id %}" class="d-flex gap-2">
+                                                        {% csrf_token %}
+                                                        <input type="text" name="company_feedback" class="form-control form-control-sm"
+                                                               placeholder="Add or update your evaluation of the student's performance..."
+                                                               value="{{ cand.company_feedback|default:'' }}">
+                                                        <button type="submit" class="btn btn-primary btn-sm px-3" style="white-space:nowrap;"><i class="fas fa-paper-plane me-1"></i> Submit</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                    {% empty %}
+                                    <tr><td colspan="4"><div class="empty-state"><i class="fas fa-ghost"></i><p>No incoming applications found.</p></div></td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COMPANY: Offers Tab -->
+                <div class="tab-pane fade" id="v-pills-offers" role="tabpanel">
+                    <div class="custom-card">
+                        <div class="card-header-flex">
+                            <h2 class="card-title"><i class="fas fa-briefcase text-secondary me-2"></i> My Active Offers</h2>
+                            <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#newOfferModal"><i class="fas fa-plus"></i> New Broadcast</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead><tr><th>Job Title</th><th>Description Snippet</th><th>Publication Date</th><th class="text-end">Manage</th></tr></thead>
+                                <tbody>
+                                    {% for offer in my_offers %}
+                                    <tr>
+                                        <td class="fw-bold">{{ offer.title }}</td>
+                                        <td>{{ offer.description|truncatechars:40 }}</td>
+                                        <td>{{ offer.date_publication|date:"M d, Y" }}</td>
+                                        <td class="text-end">
+                                            <button class="btn btn-warning btn-sm rounded-3 me-1" data-bs-toggle="modal" data-bs-target="#editOfferModal{{ offer.id }}"><i class="fas fa-edit text-white"></i></button>
+                                            <form method="POST" action="{% url 'delete_offer' offer.id %}" class="d-inline">
+                                                {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm rounded-3" onclick="return confirm('Are you sure you want to delete this offer?');"><i class="fas fa-trash-alt"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    
+                                    <!-- Edit modal attached inside loop -->
+                                    <div class="modal fade" id="editOfferModal{{ offer.id }}" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Edit Offer</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><form method="POST" action="{% url 'update_offer' offer.id %}">{% csrf_token %}<div class="modal-body text-start"><div class="mb-3"><label class="form-label text-dark">Job Title</label><input type="text" class="form-control" name="title" value="{{ offer.title }}" required></div><div class="mb-3"><label class="form-label text-dark">Description</label><textarea class="form-control" name="description" rows="4" required>{{ offer.description }}</textarea></div></div><div class="modal-footer"><button type="submit" class="btn btn-warning text-white">Update Offer</button></div></form></div></div></div>
+                                    {% empty %}
+                                    <tr><td colspan="4"><div class="empty-state"><i class="fas fa-folder-open"></i><p>You have no active job offers published.</p></div></td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            {% elif role == 'ENCADRANT' %}
+                <!-- ENCADRANT: Overview Tab -->
+                <div class="tab-pane fade show active" id="v-pills-overview" role="tabpanel">
+
+                    <!-- KPI Stats Row -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-icon icon-blue"><i class="fas fa-users"></i></div>
+                                <div class="stat-details">
+                                    <h3>{{ enc_total|default:"0" }}</h3>
+                                    <p>Supervised Students</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-icon icon-pink"><i class="fas fa-hourglass-half"></i></div>
+                                <div class="stat-details">
+                                    <h3>{{ enc_in_progress|default:"0" }}</h3>
+                                    <p>In Progress</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-icon icon-green"><i class="fas fa-check-double"></i></div>
+                                <div class="stat-details">
+                                    <h3>{{ enc_graded|default:"0" }}</h3>
+                                    <p>Completed & Graded</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background:#fef3c7;color:#d97706;">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <h3>{{ enc_pending_grade|default:"0" }}</h3>
+                                    <p>Awaiting Your Grade</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <!-- Grading Action Queue -->
+                        <div class="col-lg-7">
+                            <div class="custom-card h-100">
+                                <div class="card-header-flex">
+                                    <h2 class="card-title"><i class="fas fa-tasks text-warning me-2"></i> Grading Action Queue</h2>
+                                    <button class="nav-link btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-toggle="pill" data-bs-target="#v-pills-grading">
+                                        Full Portal <i class="fas fa-arrow-right ms-1"></i>
+                                    </button>
+                                </div>
+                                <div>
+                                    {% for cand in candidatures %}
+                                        {% if cand.state == 'IN_PROGRESS' %}
+                                        <div class="d-flex align-items-center justify-content-between p-3 rounded-3 mb-2" style="background:#f8fafc; border: 1px solid #e2e8f0;">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="avatar" style="width:40px;height:40px;">{{ cand.etudiant.username|make_list|first|upper }}</div>
+                                                <div>
+                                                    <h6 class="mb-0 fw-bold">{{ cand.etudiant.username }}</h6>
+                                                    <small class="text-muted"><i class="fas fa-building me-1"></i>{{ cand.offre.entreprise.raison_sociale }} — {{ cand.offre.title|truncatechars:25 }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                {% if cand.note %}
+                                                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">Graded {{ cand.note }}/20</span>
+                                                {% else %}
+                                                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="fas fa-clock me-1"></i> Needs Grade</span>
+                                                {% endif %}
+                                                {% if cand.etudiant.cv_document %}
+                                                    <a href="{{ cand.etudiant.cv_document.url }}" target="_blank" class="btn btn-sm btn-light border"><i class="fas fa-file-alt text-primary"></i></a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    {% empty %}
+                                        <div class="empty-state">
+                                            <i class="fas fa-clipboard-check text-success"></i>
+                                            <p>No students assigned yet.<br>Students will appear here once they assign you as their supervisor.</p>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Completed Students Summary -->
+                        <div class="col-lg-5">
+                            <div class="custom-card h-100">
+                                <div class="card-header-flex">
+                                    <h2 class="card-title"><i class="fas fa-medal text-secondary me-2"></i> Finalized Students</h2>
+                                </div>
+                                {% for cand in candidatures %}
+                                    {% if cand.state == 'COMPLETED' %}
+                                        <div class="d-flex align-items-center justify-content-between border-bottom py-3">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="avatar" style="width:35px;height:35px;font-size:0.85rem;">{{ cand.etudiant.username|make_list|first|upper }}</div>
+                                                <div>
+                                                    <div class="fw-bold" style="font-size:0.95rem;">{{ cand.etudiant.username }}</div>
+                                                    <div class="text-muted small">{{ cand.offre.entreprise.raison_sociale }}</div>
+                                                </div>
+                                            </div>
+                                            <div class="text-end">
+                                                <div class="fw-bold text-success">{{ cand.note }}/20</div>
+                                                <div class="text-muted small fst-italic">"{{ cand.feedback|default:"No feedback"|truncatechars:20 }}"</div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                {% empty %}
+                                    <div class="empty-state" style="padding: 2rem;">
+                                        <i class="fas fa-trophy text-muted"></i>
+                                        <p>No completed internships yet.</p>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ENCADRANT: Grading Tab -->
+                <div class="tab-pane fade" id="v-pills-grading" role="tabpanel">
+                    
+                    <!-- Convention Validation Box -->
+                    <div class="custom-card mb-4">
+                        <div class="card-header-flex">
+                            <h2 class="card-title"><i class="fas fa-file-signature text-primary me-2"></i> Validation des Conventions</h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead><tr><th>Étudiant</th><th>Entreprise</th><th>Convention</th><th>Statut</th><th>Action</th></tr></thead>
+                                <tbody>
+                                    {% for cand in candidatures %}
+                                    {% if cand.state in 'ACCEPTED,IN_PROGRESS,COMPLETED' %}
+                                    <tr>
+                                        <td><span class="fw-bold">{{ cand.etudiant.username }}</span></td>
+                                        <td>{{ cand.offre.entreprise.raison_sociale }}</td>
+                                        <td>
+                                            <a href="{% url 'download_convention' cand.id %}" target="_blank" class="btn btn-sm btn-outline-dark"><i class="fas fa-download me-1"></i> Voir PDF</a>
+                                        </td>
+                                        <td>
+                                            {% if cand.convention_status == 'VALIDATED' %}
+                                                <span class="badge bg-success">Validée</span>
+                                            {% elif cand.convention_status == 'REJECTED' %}
+                                                <span class="badge bg-danger">Refusée</span>
+                                            {% else %}
+                                                <span class="badge bg-warning text-dark">En attente</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <form method="POST" action="{% url 'validate_convention' cand.id %}" class="d-flex gap-2">
+                                                {% csrf_token %}
+                                                <input type="text" class="form-control form-control-sm" name="comment" placeholder="Commentaire (optionnel)" value="{{ cand.convention_comment|default:'' }}">
+                                                <button type="submit" name="action" value="validate" class="btn btn-success btn-sm"><i class="fas fa-check"></i></button>
+                                                <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm"><i class="fas fa-times"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                    {% empty %}
+                                    <tr><td colspan="5"><div class="empty-state"><i class="fas fa-check-double"></i><p>Aucune convention à valider.</p></div></td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="custom-card">
+                        <div class="card-header-flex">
+                            <h2 class="card-title"><i class="fas fa-clipboard-check text-secondary me-2"></i> Grading Engine</h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead><tr><th>Student</th><th>Company Assignment</th><th>Current State</th><th style="min-width: 250px;">Evaluate</th></tr></thead>
+                                <tbody>
+                                    {% for cand in candidatures %}
+                                    <tr>
+                                        <td><span class="fw-bold">{{ cand.etudiant.username }}</span></td>
+                                        <td>{{ cand.offre.entreprise.raison_sociale }}</td>
+                                        <td><span class="badge-soft {% if cand.state == 'COMPLETED' %}badge-completed{% else %}badge-progress{% endif %}">{{ cand.state }}</span></td>
+                                        <td>
+                                            <!-- Rapport Download -->
+                                            {% if cand.rapport_final %}
+                                            <div class="mb-2 p-2 rounded d-flex align-items-center justify-content-between" style="background:#eff6ff; border-left:3px solid #4f46e5;">
+                                                <div>
+                                                    <p class="mb-0 small fw-bold text-primary"><i class="fas fa-book-open me-1"></i> Final Report Submitted</p>
+                                                    <p class="mb-0 small text-muted">{{ cand.etudiant.username }}'s internship report is ready for evaluation.</p>
+                                                </div>
+                                                <a href="{{ cand.rapport_final.url }}" target="_blank" class="btn btn-primary btn-sm ms-2"><i class="fas fa-download me-1"></i> Read</a>
+                                            </div>
+                                            {% else %}
+                                            <p class="text-muted small mb-2"><i class="fas fa-hourglass-half me-1"></i> Waiting for student to submit report.</p>
+                                            {% endif %}
+                                            <!-- Company Feedback Box -->
+                                            {% if cand.company_feedback %}
+                                            <div class="mb-2 p-2 rounded" style="background:#f0fdf4; border-left: 3px solid #22c55e;">
+                                                <p class="mb-0 small fw-bold text-success"><i class="fas fa-building me-1"></i> Enterprise Evaluation:</p>
+                                                <p class="mb-0 small fst-italic text-dark">"{{ cand.company_feedback }}"</p>
+                                            </div>
+                                            {% else %}
+                                            <p class="text-muted small mb-2"><i class="fas fa-clock me-1"></i> No enterprise evaluation yet.</p>
+                                            {% endif %}
+                                            <!-- Grading Form — locked until rapport is submitted -->
+                                            {% if cand.rapport_final %}
+                                            <form method="POST" action="{% url 'grade_internship' cand.id %}" class="d-flex gap-2">
+                                                {% csrf_token %}
+                                                <input type="number" step="0.5" max="20" class="form-control form-control-sm" style="width:70px;" name="note" placeholder="/20" value="{{ cand.note|default_if_none:'' }}" required>
+                                                <input type="text" class="form-control form-control-sm" name="feedback" placeholder="Academic feedback..." value="{{ cand.feedback|default_if_none:'' }}">
+                                                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save"></i></button>
+                                            </form>
+                                            {% else %}
+                                            <div class="d-flex align-items-center gap-2 p-2 rounded" style="background:#fff7ed; border-left:3px solid #f59e0b;">
+                                                <i class="fas fa-lock text-warning"></i>
+                                                <span class="small text-muted fw-medium">Grading locked — waiting for student to submit their rapport.</span>
+                                            </div>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr><td colspan="4"><div class="empty-state"><i class="fas fa-check-double"></i><p>All active internships have been successfully graded.</p></div></td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ENCADRANT: Students Hub Tab -->
+                <div class="tab-pane fade" id="v-pills-students" role="tabpanel">
+                    <div class="custom-card">
+                        <div class="card-header-flex">
+                            <h2 class="card-title"><i class="fas fa-users-cog text-primary me-2"></i> Managed Students Roster</h2>
+                        </div>
+                        <div class="row">
+                            {% for cand in candidatures %}
+                            <div class="col-md-4 mb-3">
+                                <div class="border rounded p-3 bg-light">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <div class="avatar" style="width:30px;height:30px;font-size:0.8rem;">{{ cand.etudiant.username|make_list|first|upper }}</div>
+                                        <span class="fw-bold">{{ cand.etudiant.username }}</span>
+                                    </div>
+                                    <p class="mb-1 text-muted small"><strong>Internship:</strong> {{ cand.offre.title }} @ {{ cand.offre.entreprise.raison_sociale }}</p>
+                                    <p class="mb-2 text-muted small"><strong>Score:</strong> {% if cand.note %}{{ cand.note }}/20{% else %}Not Graded{% endif %}</p>
+                                    {% if cand.etudiant.cv_document %}
+                                        <a href="{{ cand.etudiant.cv_document.url }}" target="_blank" class="btn btn-outline-secondary btn-sm w-100"><i class="fas fa-file-alt me-1"></i> View Student CV</a>
+                                    {% else %}
+                                        <span class="text-muted small fst-italic">No CV uploaded</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted text-center w-100">No students assigned.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+            {% endif %}
+            
+                <!-- UNIVERSAL: Settings Tab -->
+                <div class="tab-pane fade" id="v-pills-settings" role="tabpanel">
+                    <div class="custom-card">
+                        <div class="card-header-flex">
+                            <h2 class="card-title"><i class="fas fa-cog text-muted me-2"></i> Account Settings</h2>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Username:</strong> {{ request.user.username }}</p>
+                                <p><strong>Role Access:</strong> {{ role }}</p>
+                                {% if role == 'STUDENT' %}
+                                    <p><strong>Primary Skills:</strong> {{ request.user.etudiant.competences }}</p>
+                                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#competencesModal">Edit Profile Skills</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ANALYTICS TAB (Company & Encadrant) -->
+                {% if role == 'COMPANY' or role == 'ENCADRANT' %}
+                <div class="tab-pane fade" id="v-pills-analytics" role="tabpanel">
+                    <div class="custom-card">
+                        <div class="card-header-flex">
+                            <h2 class="card-title"><i class="fas fa-chart-line text-primary me-2"></i> Statistiques Avancées</h2>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-md-8">
+                                <div class="border rounded p-3 bg-white">
+                                    <h6 class="fw-bold mb-3">Évolution des candidatures (7 derniers jours)</h6>
+                                    <canvas id="evolutionChart" height="100"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border rounded p-3 bg-white h-100">
+                                    <h6 class="fw-bold mb-3">Répartition des statuts</h6>
+                                    <canvas id="statusChart" height="200"></canvas>
+                                </div>
+                            </div>
+                            {% if role == 'ENCADRANT' %}
+                            <div class="col-12">
+                                <div class="border rounded p-3 bg-white mt-4">
+                                    <h6 class="fw-bold mb-3">Top 5 Entreprises Actives</h6>
+                                    <canvas id="companiesChart" height="80"></canvas>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+            </div> <!-- End Tab Content Array -->
+            
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Update Competences Modal -->
+    <div class="modal fade" id="competencesModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header"><h5 class="modal-title">Update Competencies</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+          <form method="POST" action="{% url 'update_competences' %}">
+              {% csrf_token %}
+              <div class="modal-body">
+                <p class="small text-muted">Input your skills so the AI engine can calculate new matches (comma separated).</p>
+                <textarea class="form-control" name="competences" rows="4" required>{{ request.user.etudiant.competences }}</textarea>
+              </div>
+              <div class="modal-footer"><button type="submit" class="btn btn-primary">Run Machine Learning Match</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Offer Modal -->
+    <div class="modal fade" id="newOfferModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header"><h5 class="modal-title">Publish New Offer</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+          <form method="POST" action="{% url 'create_offer' %}">
+              {% csrf_token %}
+              <div class="modal-body">
+                <div class="mb-3"><label class="form-label">Job Title</label><input type="text" class="form-control" name="title" required></div>
+                <div class="mb-3"><label class="form-label">Description / Requirements</label><textarea class="form-control" name="description" rows="4" required></textarea></div>
+              </div>
+              <div class="modal-footer"><button type="submit" class="btn btn-primary">Broadcast Offer</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function () {
+            const i18n = {
+                en: {
+                    overview: "Overview",
+                    settings: "Settings",
+                    logout: "Log Out",
+                    dark_mode: "Dark",
+                    light_mode: "Light"
+                },
+                fr: {
+                    overview: "Vue d'ensemble",
+                    settings: "Paramètres",
+                    logout: "Déconnexion",
+                    dark_mode: "Sombre",
+                    light_mode: "Clair"
+                }
+            };
+
+            const langBtn = document.getElementById("langToggleDashboard");
+            const themeBtn = document.getElementById("themeToggleDashboard");
+
+            function applyLanguage(lang) {
+                const dict = i18n[lang] || i18n.en;
+                document.querySelectorAll("[data-i18n]").forEach(el => {
+                    const key = el.getAttribute("data-i18n");
+                    if (dict[key]) el.textContent = dict[key];
+                });
+                langBtn.textContent = lang === "en" ? "FR" : "EN";
+                localStorage.setItem("site_lang", lang);
+                document.documentElement.lang = lang;
+                updateThemeButton(localStorage.getItem("site_theme") || "dark", lang);
+            }
+
+            function updateThemeButton(theme, lang) {
+                const label = theme === "light" ? i18n[lang].light_mode : i18n[lang].dark_mode;
+                themeBtn.innerHTML = theme === "light"
+                    ? '<i class="fas fa-sun me-1"></i><span>' + label + '</span>'
+                    : '<i class="fas fa-moon me-1"></i><span>' + label + '</span>';
+            }
+
+            function applyTheme(theme) {
+                document.body.classList.toggle("dark-mode", theme === "dark");
+                localStorage.setItem("site_theme", theme);
+                const lang = localStorage.getItem("site_lang") || "en";
+                updateThemeButton(theme, lang);
+            }
+
+            const savedLang = localStorage.getItem("site_lang") || "en";
+            const savedTheme = localStorage.getItem("site_theme") || "dark";
+            applyLanguage(savedLang);
+            applyTheme(savedTheme);
+
+            langBtn.addEventListener("click", () => {
+                const current = localStorage.getItem("site_lang") || "en";
+                applyLanguage(current === "en" ? "fr" : "en");
+            });
+
+            themeBtn.addEventListener("click", () => {
+                const current = localStorage.getItem("site_theme") || "dark";
+                applyTheme(current === "dark" ? "light" : "dark");
+            });
+
+            // Initialize Charts if elements exist
+            if (document.getElementById('evolutionChart')) {
+                fetch('{% url "api_advanced_stats" %}')
+                    .then(response => response.json())
+                    .then(data => {
+                        // Evolution Chart
+                        new Chart(document.getElementById('evolutionChart'), {
+                            type: 'line',
+                            data: {
+                                labels: data.evolution.labels,
+                                datasets: [{
+                                    label: 'Candidatures par jour',
+                                    data: data.evolution.data,
+                                    borderColor: '#4f46e5',
+                                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                                    fill: true,
+                                    tension: 0.4
+                                }]
+                            },
+                            options: { responsive: true, maintainAspectRatio: false }
+                        });
+
+                        // Status Chart
+                        new Chart(document.getElementById('statusChart'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: data.status.labels,
+                                datasets: [{
+                                    data: data.status.data,
+                                    backgroundColor: ['#eab308', '#3b82f6', '#22c55e', '#ef4444', '#64748b']
+                                }]
+                            },
+                            options: { responsive: true, maintainAspectRatio: false }
+                        });
+
+                        // Companies Chart (Only for Encadrant)
+                        if (document.getElementById('companiesChart')) {
+                            new Chart(document.getElementById('companiesChart'), {
+                                type: 'bar',
+                                data: {
+                                    labels: data.companies.labels,
+                                    datasets: [{
+                                        label: 'Candidatures reçues',
+                                        data: data.companies.data,
+                                        backgroundColor: '#10b981'
+                                    }]
+                                },
+                                options: { responsive: true, maintainAspectRatio: false }
+                            });
+                        }
+                    });
+            }
+        })();
+    </script>
+</body>
+</html>

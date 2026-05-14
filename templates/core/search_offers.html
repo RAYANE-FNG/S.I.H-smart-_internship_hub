@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recherche d'Offres - Smart Internship Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+        .topbar { background: #ffffff; padding: 1rem 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .card { border-radius: 16px; border: none; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+    <header class="topbar d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h4 mb-0 fw-bold"><i class="fas fa-search me-2 text-primary"></i> Recherche d'Offres</h1>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary rounded-pill"><i class="fas fa-arrow-left me-1"></i> Retour</a>
+    </header>
+
+    <div class="container">
+        <!-- Filtres -->
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <form method="GET" action="{% url 'search_offers' %}" class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label for="q" class="form-label fw-medium text-muted small text-uppercase">Mot-clé</label>
+                        <input type="text" class="form-control bg-light border-0" id="q" name="q" value="{{ query }}" placeholder="Titre, techno, description...">
+                    </div>
+                    <div class="col-md-5">
+                        <label for="company" class="form-label fw-medium text-muted small text-uppercase">Entreprise</label>
+                        <select id="company" name="company" class="form-select bg-light border-0">
+                            <option value="">Toutes les entreprises</option>
+                            {% for company in companies %}
+                                <option value="{{ company.id }}" {% if selected_company == company.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ company.raison_sociale }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100 rounded-3"><i class="fas fa-filter me-1"></i> Filtrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Résultats -->
+        <div class="row g-4">
+            {% for offer_tuple in ranked_offers %}
+            <div class="col-md-6">
+                <div class="card h-100 border-start border-primary border-4 transition-all">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="fw-bold mb-0 text-dark">{{ offer_tuple.0.title }}</h5>
+                            {% if role == 'STUDENT' %}
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2 border border-success border-opacity-25">
+                                    <i class="fas fa-robot me-1"></i> Match {{ offer_tuple.1 }}%
+                                </span>
+                            {% endif %}
+                        </div>
+                        <h6 class="text-primary mb-3"><i class="fas fa-building me-1"></i> {{ offer_tuple.0.entreprise.raison_sociale }}</h6>
+                        <p class="text-muted small mb-3"><i class="far fa-clock me-1"></i> Publié le {{ offer_tuple.0.date_publication|date:"d M Y" }}</p>
+                        <p class="text-secondary small" style="line-height: 1.6;">{{ offer_tuple.0.description|truncatechars:180 }}</p>
+                    </div>
+                    {% if role == 'STUDENT' %}
+                    <div class="card-footer bg-transparent border-0 p-4 pt-0">
+                        <form method="POST" action="{% url 'apply_offer' offer_tuple.0.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-primary w-100 rounded-pill"><i class="fas fa-paper-plane me-1"></i> Postuler maintenant</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="card bg-transparent border-0 shadow-none text-center py-5">
+                    <div class="card-body text-muted">
+                        <i class="fas fa-search-minus fa-3x mb-3 opacity-50"></i>
+                        <h5 class="fw-medium">Aucune offre trouvée</h5>
+                        <p>Essayez de modifier vos critères de recherche.</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
